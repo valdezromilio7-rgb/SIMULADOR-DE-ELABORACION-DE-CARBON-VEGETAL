@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horno Media Naranja</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+:root{--bg:#080808;--s1:#0f0f0f;--s2:#161616;--s3:#1e1e1e;--line:#272727;--muted:#444;--dim:#777;--text:#d8d0c8;--hi:#e8792a;--hi2:#f5a623;--green:#5cb85c;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;height:100vh;overflow:hidden;display:grid;grid-template-rows:48px 1fr;}
+header{display:flex;align-items:center;padding:0 24px;border-bottom:1px solid var(--line);gap:14px;background:var(--s1);}
+.htitle{font-family:'Roboto Mono',monospace;font-size:.76rem;font-weight:600;letter-spacing:.2em;color:var(--hi);text-transform:uppercase;}
+.hsep{width:1px;height:18px;background:var(--line);}
+.hsub{font-size:.66rem;color:var(--dim);}
+.hright{margin-left:auto;display:flex;gap:14px;align-items:center;}
+.hpill{font-family:'Roboto Mono',monospace;font-size:.6rem;color:var(--dim);letter-spacing:.1em;border:1px solid var(--line);padding:3px 10px;border-radius:20px;}
+.hpill.on{color:var(--hi);border-color:rgba(232,121,42,.4);}
+.hdot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.app{display:grid;grid-template-columns:255px 1fr 295px;overflow:hidden;}
+.pl{border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto;padding:18px 0;}
+.pl::-webkit-scrollbar{width:2px;}.pl::-webkit-scrollbar-thumb{background:var(--line);}
+.psec{padding:0 18px 18px;border-bottom:1px solid var(--line);margin-bottom:18px;}
+.plbl{font-family:'Roboto Mono',monospace;font-size:.56rem;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-bottom:12px;}
+.sr{margin-bottom:16px;}.sr:last-child{margin-bottom:0;}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;}
+.sn{font-size:.7rem;color:var(--dim);}
+.sv{font-family:'Roboto Mono',monospace;font-size:.8rem;font-weight:600;color:var(--text);}
+input[type=range]{width:100%;-webkit-appearance:none;height:2px;background:var(--line);border-radius:1px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;background:var(--hi);border-radius:50%;box-shadow:0 0 0 3px rgba(232,121,42,.15);}
+.shint{font-size:.58rem;color:var(--muted);margin-top:4px;}
+.tabs{display:flex;gap:2px;background:var(--s2);border-radius:4px;padding:2px;}
+.tab{flex:1;text-align:center;padding:6px 4px;font-size:.66rem;color:var(--dim);cursor:pointer;border-radius:3px;transition:all .18s;}
+.tab.sel{background:var(--s3);color:var(--text);}
+.hrow{display:flex;align-items:center;gap:8px;}
+.hbtn{width:28px;height:28px;flex-shrink:0;background:var(--s3);border:1px solid var(--line);border-radius:3px;color:var(--dim);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.hbtn:hover{border-color:var(--hi);color:var(--hi);}
+.hbig{font-family:'Roboto Mono',monospace;font-size:1.55rem;font-weight:700;color:var(--hi2);text-align:center;margin-top:6px;}
+.hsublbl{font-size:.58rem;color:var(--muted);text-align:center;margin-top:2px;}
+.bsim{margin:16px 18px 0;padding:12px;background:var(--hi);color:#fff;font-family:'Roboto Mono',monospace;font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;border:none;border-radius:3px;cursor:pointer;width:calc(100% - 36px);transition:background .2s;}
+.bsim:hover{background:var(--hi2);}
+.center{display:flex;flex-direction:column;overflow:hidden;}
+.harea{flex:0 0 270px;display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid var(--line);background:#050505;}
+canvas#horno{display:block;}
+.hov{position:absolute;top:10px;left:14px;display:flex;flex-direction:column;gap:3px;}
+.ovc{font-family:'Roboto Mono',monospace;font-size:.58rem;color:var(--muted);display:flex;align-items:center;gap:5px;}
+.ovc span{color:var(--text);}
+.estw{position:absolute;top:10px;right:14px;display:flex;align-items:center;gap:5px;}
+.estd{width:5px;height:5px;border-radius:50%;background:var(--muted);}
+.estd.fire{background:var(--hi);box-shadow:0 0 6px var(--hi);animation:pulse 1s infinite;}
+.estd.done{background:var(--green);box-shadow:0 0 6px var(--green);}
+.estt{font-family:'Roboto Mono',monospace;font-size:.58rem;color:var(--muted);}
+.drow{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;}
+.dd{width:5px;height:5px;border-radius:50%;background:var(--line);border:1px solid var(--muted);transition:all .3s;}
+.dd.on{background:var(--hi);border-color:var(--hi);box-shadow:0 0 5px var(--hi);}
+.dd.done{background:var(--green);border-color:var(--green);}
+.ddlbl{font-family:'Roboto Mono',monospace;font-size:.56rem;color:var(--muted);margin-left:4px;}
+.lbars{position:absolute;right:14px;bottom:26px;display:flex;gap:7px;align-items:flex-end;}
+.lbw{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.lbt{width:4px;height:55px;background:var(--line);border-radius:2px;overflow:hidden;display:flex;align-items:flex-end;}
+.lbf{width:100%;border-radius:2px;transition:height .5s ease;}
+.lbn{font-family:'Roboto Mono',monospace;font-size:.52rem;color:var(--muted);text-align:center;}
+.barea{flex:1;display:grid;grid-template-rows:1fr 88px;overflow:hidden;}
+.cwrap{padding:12px 16px 6px;display:flex;flex-direction:column;}
+.clbl{font-family:'Roboto Mono',monospace;font-size:.56rem;letter-spacing:.14em;color:var(--muted);margin-bottom:7px;display:flex;justify-content:space-between;}
+canvas#curva{flex:1;width:100%;display:block;}
+.logw{border-top:1px solid var(--line);padding:7px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:1px;}
+.ll{font-family:'Roboto Mono',monospace;font-size:.6rem;color:var(--muted);display:flex;gap:7px;}
+.ll .lt{color:var(--line);flex-shrink:0;}
+.ll.ok .lm{color:var(--green);}.ll.warn .lm{color:var(--hi);}
+.pr{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto;padding:18px;gap:14px;}
+.pr::-webkit-scrollbar{width:2px;}.pr::-webkit-scrollbar-thumb{background:var(--line);}
+.rlbl{font-family:'Roboto Mono',monospace;font-size:.56rem;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-bottom:6px;}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.kpi{background:var(--s1);border:1px solid var(--line);border-radius:4px;padding:11px;}
+.kl{font-size:.58rem;color:var(--muted);margin-bottom:3px;}
+.kv{font-family:'Roboto Mono',monospace;font-size:1.15rem;font-weight:700;color:var(--text);line-height:1;}
+.ku{font-size:.56rem;color:var(--muted);margin-top:2px;}
+.ktot{background:#1a0e04;border:2px solid #e8792a;border-radius:6px;padding:18px;}
+.ktl{font-size:.65rem;font-weight:600;color:#f5a623;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;}
+.ktv{font-family:'Roboto Mono',monospace;font-size:2.2rem;font-weight:700;color:#ffe066;line-height:1;word-break:break-all;}
+.ktu{font-size:.65rem;color:#e8792a;margin-top:6px;}
+.ktf{font-family:'Roboto Mono',monospace;font-size:.65rem;color:#777;margin-top:10px;line-height:1.6;}
+.rdiv{height:1px;background:var(--line);}
+.cbar{height:6px;border-radius:3px;display:flex;overflow:hidden;gap:1px;}
+.cleg{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px;}
+.cli{display:flex;align-items:center;gap:3px;font-size:.58rem;color:var(--dim);}
+.cld{width:6px;height:6px;border-radius:50%;}
+.ecard{background:var(--s1);border:1px solid var(--line);border-radius:4px;padding:11px;}
+.en{font-size:.76rem;font-weight:600;color:var(--text);margin-bottom:2px;}
+.es{font-size:.6rem;color:var(--muted);font-style:italic;margin-bottom:7px;}
+.er{display:flex;justify-content:space-between;margin-bottom:2px;}
+.ek{font-size:.6rem;color:var(--muted);}
+.ev{font-family:'Roboto Mono',monospace;font-size:.66rem;color:var(--dim);}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdot"></div>
+  <div class="htitle">Horno Media Naranja</div>
+  <div class="hsep"></div>
+  <div class="hsub">Simulador de Carbonización · Chaco Paraguayo · Boquerón</div>
+  <div class="hright">
+    <div class="hpill on">Quebracho Blanco</div>
+    <div class="hpill" id="pillHornos">20 hornos</div>
+  </div>
+</header>
+
+<div class="app">
+
+<!-- PANEL IZQUIERDO -->
+<aside class="pl">
+  <div class="psec">
+    <div class="plbl">Proceso</div>
+
+    <div class="sr">
+      <div class="sh"><span class="sn">Humedad de la leña</span><span class="sv" id="vH">25%</span></div>
+      <input type="range" id="slH" min="5" max="55" value="25">
+      <div class="shint">Estacionada: 15–25% · Recién cortada: 40–55%</div>
+    </div>
+
+    <div class="sr">
+      <div class="sh"><span class="sn">Temperatura máxima</span><span class="sv" id="vT">460°C</span></div>
+      <input type="range" id="slT" min="200" max="500" step="10" value="460">
+      <div class="shint">Óptimo Quebracho Blanco: 440–480°C</div>
+    </div>
+
+    <div class="sr">
+      <div class="sh"><span class="sn">Velocidad de carbonización</span><span class="sv" id="vV">7 días</span></div>
+      <input type="range" id="slV" min="1" max="5" step="1" value="3">
+      <div class="shint" id="hintV">Ciclo ideal · equilibrio calidad / tiempo</div>
+    </div>
+
+    <div class="sr">
+      <div class="sh"><span class="sn">Carga de leña</span><span class="sv" id="vC">16 t</span></div>
+      <input type="range" id="slC" min="10" max="20" step="0.5" value="16">
+      <div class="shint">Capacidad estándar: 16 t</div>
+    </div>
+
+    <div class="sr">
+      <div class="sh"><span class="sn">Sellado del horno</span><span class="sv" id="vS">Medio</span></div>
+      <div class="tabs" id="tabsSel">
+        <div class="tab" data-v="1">Bajo</div>
+        <div class="tab sel" data-v="2">Medio</div>
+        <div class="tab" data-v="3">Alto</div>
+      </div>
+      <div class="shint">Alto = mayor rendimiento, menos O₂</div>
+    </div>
+
+    <div class="sr">
+      <div class="sh"><span class="sn">Ciclos por mes</span><span class="sv" id="vCiclos">2.5</span></div>
+      <input type="range" id="slCiclos" min="0" max="6" step="0.5" value="2.5">
+      <div class="shint" id="hintCiclos">Ciclos configurados manualmente</div>
+    </div>
+  </div>
+
+  <div class="psec">
+    <div class="plbl">Cantidad de hornos</div>
+    <div class="hrow">
+      <button class="hbtn" id="btnM">−</button>
+      <input type="range" id="slN" min="10" max="200" step="10" value="20" style="flex:1">
+      <button class="hbtn" id="btnP">+</button>
+    </div>
+    <div class="hbig" id="vN">20</div>
+    <div class="hsublbl">hornos activos</div>
+  </div>
+
+  <button class="bsim" id="btnSim">&#9654; INICIAR SIMULACIÓN</button>
+</aside>
+
+<!-- CENTRO -->
+<div class="center">
+  <div class="harea">
+    <div class="hov">
+      <div class="ovc">TEMP <span id="ovT">—</span></div>
+      <div class="ovc">O2 &nbsp;&nbsp;<span id="ovO">—</span></div>
+    </div>
+    <div class="estw">
+      <div class="estd" id="estD"></div>
+      <span class="estt" id="estT">EN ESPERA</span>
+    </div>
+    <canvas id="horno" width="310" height="248"></canvas>
+    <div class="lbars">
+      <div class="lbw"><div class="lbt"><div class="lbf" id="bT" style="height:0%;background:linear-gradient(0deg,#c8460a,#ffe066)"></div></div><div class="lbn">T</div></div>
+      <div class="lbw"><div class="lbt"><div class="lbf" id="bO" style="height:0%;background:linear-gradient(0deg,#1a66aa,#66c2ff)"></div></div><div class="lbn">O2</div></div>
+      <div class="lbw"><div class="lbt"><div class="lbf" id="bR" style="height:0%;background:linear-gradient(0deg,#1a7a1a,#6fbf73)"></div></div><div class="lbn">R%</div></div>
+    </div>
+    <div class="drow">
+      <div class="dd" id="dd1"></div><div class="dd" id="dd2"></div><div class="dd" id="dd3"></div>
+      <div class="dd" id="dd4"></div><div class="dd" id="dd5"></div><div class="dd" id="dd6"></div>
+      <div class="dd" id="dd7"></div>
+      <div class="ddlbl" id="ddL">— / 7 días</div>
+    </div>
+  </div>
+  <div class="barea">
+    <div class="cwrap">
+      <div class="clbl"><span>CURVA DE TEMPERATURA</span><span id="csub" style="color:var(--line)">—</span></div>
+      <canvas id="curva"></canvas>
+    </div>
+    <div class="logw" id="logW">
+      <div class="ll"><span class="lt">[00:00]</span><span class="lm">Sistema listo. Configure los parámetros y presione INICIAR.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL DERECHO -->
+<aside class="pr">
+  <div>
+    <div class="rlbl">Resultados en tiempo real</div>
+    <div class="kgrid">
+      <div class="kpi"><div class="kl">Rendimiento</div><div class="kv" id="kR">—</div><div class="ku">% en masa</div></div>
+      <div class="kpi"><div class="kl">Carbón / ciclo</div><div class="kv" id="kK">—</div><div class="ku">kg por horno</div></div>
+      <div class="kpi"><div class="kl">Duración ciclo</div><div class="kv" id="kD">—</div><div class="ku">días totales</div></div>
+      <div class="kpi"><div class="kl">C fijo</div><div class="kv" id="kQ">—</div><div class="ku">% carbono</div></div>
+      <div class="kpi"><div class="kl">Ciclos / mes</div><div class="kv" id="kC">—</div><div class="ku">configurados</div></div>
+      <div class="kpi"><div class="kl">Hornos activos</div><div class="kv" id="kH">—</div><div class="ku">unidades</div></div>
+    </div>
+  </div>
+
+  <div class="ktot">
+    <div class="ktl">&#9889; PRODUCCIÓN TOTAL / MES</div>
+    <div class="ktv" id="kTot">—</div>
+    <div class="ktu">kg carbón · todos los hornos</div>
+    <div class="ktf" id="kFrm">—</div>
+  </div>
+
+  <div class="rdiv"></div>
+
+  <div>
+    <div class="rlbl">Desglose del ciclo</div>
+    <div class="cbar" id="cBar"></div>
+    <div class="cleg">
+      <div class="cli"><div class="cld" style="background:#e8792a"></div>Carbonización</div>
+      <div class="cli"><div class="cld" style="background:#4a9eff"></div>Enfriado 4d</div>
+      <div class="cli"><div class="cld" style="background:#5cb85c"></div>Carga/desc. 1d</div>
+    </div>
+  </div>
+
+  <div class="rdiv"></div>
+
+  <div class="ecard">
+    <div class="en">Quebracho Blanco</div>
+    <div class="es">Aspidosperma quebracho-blanco</div>
+    <div class="er"><span class="ek">Densidad</span><span class="ev">0.85 g/cm³</span></div>
+    <div class="er"><span class="ek">Rend. base</span><span class="ev">26%</span></div>
+    <div class="er"><span class="ek">C fijo base</span><span class="ev">76%</span></div>
+    <div class="er"><span class="ek">Región</span><span class="ev">Chaco — Boquerón</span></div>
+  </div>
+</aside>
+
+</div>
+
+<script>
+var VEL_DIAS  = {1:10, 2:8.5, 3:7, 4:5.5, 5:4};
+var VEL_HINTS = {1:'10 días · mayor rendimiento', 2:'8.5 días · proceso lento', 3:'7 días · ciclo ideal', 4:'5.5 días · rápido', 5:'4 días · puede bajar calidad'};
+var SEL_NOM   = {1:'Bajo', 2:'Medio', 3:'Alto'};
+
+var tempAnim = 0;
+var simOn    = false;
+var smokeArr = [];
+var holeArr  = [];
+var lastSpawn= 0;
+
+// agujeros de la cupula
+var HOLES = [];
+(function(){
+  var filas = [{e:.18,n:4,o:.12},{e:.38,n:7,o:.05},{e:.57,n:9,o:.0},{e:.73,n:8,o:.08},{e:.88,n:4,o:.14}];
+  var cx=155, cy=122, rx=128, ry=103;
+  for(var fi=0; fi<filas.length; fi++){
+    var f = filas[fi];
+    var av = f.e * Math.PI;
+    var yH = cy - ry * Math.cos(av);
+    var xs = Math.sin(av);
+    for(var i=0; i<f.n; i++){
+      var t = (i + f.o) / f.n;
+      HOLES.push({
+        x: cx + rx * xs * (t*2-1) * 0.88,
+        y: yH + (t < 0.5 ? -2 : 2),
+        depth: 1 - Math.abs(t-0.5) * 0.6,
+        active: Math.random() > 0.2
+      });
+    }
+  }
+})();
+
+// ── CANVAS HORNO ──────────────────────────────────────────
+var HC = document.getElementById('horno');
+var HX = HC.getContext('2d');
+
+function drawHorno(k) {
+  var W=310, H=248;
+  HX.clearRect(0,0,W,H);
+  HX.fillStyle='#040404'; HX.fillRect(0,0,W,H);
+
+  HX.fillStyle='#0b1004';
+  var veg=[{x:14,r:20},{x:36,r:14},{x:260,r:18},{x:284,r:13},{x:302,r:17}];
+  for(var vi=0; vi<veg.length; vi++){
+    HX.beginPath(); HX.arc(veg[vi].x,132,veg[vi].r,0,Math.PI*2); HX.fill();
+    HX.beginPath(); HX.arc(veg[vi].x+7,139,veg[vi].r*0.65,0,Math.PI*2); HX.fill();
+  }
+
+  var fg = HX.createLinearGradient(0,198,0,H);
+  fg.addColorStop(0,'#1e1208'); fg.addColorStop(1,'#0e0904');
+  HX.fillStyle=fg; HX.fillRect(0,198,W,H);
+
+  HX.beginPath(); HX.ellipse(155,207,112,15,0,0,Math.PI*2);
+  HX.fillStyle='rgba(0,0,0,.5)'; HX.fill();
+
+  var cx=155, cy=122, rx=128, ry=103;
+  var bR=165, bG=128, bB=82;
+  var iR=Math.floor(bR+(220-bR)*k*0.8);
+  var iG=Math.floor(bG*(1-k*0.45));
+  var iB=Math.floor(bB*(1-k*0.55));
+
+  HX.save();
+  HX.beginPath(); HX.ellipse(cx,cy,rx,ry,0,Math.PI,0);
+  HX.lineTo(cx+rx,208); HX.lineTo(cx-rx,208); HX.closePath();
+  var dg = HX.createRadialGradient(cx,cy+38,8,cx,cy+38,145);
+  dg.addColorStop(0,'rgb('+iR+','+iG+','+iB+')');
+  dg.addColorStop(0.55,'rgb('+Math.floor(bR*.75)+','+Math.floor(bG*.7)+','+Math.floor(bB*.65)+')');
+  dg.addColorStop(1,'rgb('+Math.floor(bR*.45)+','+Math.floor(bG*.4)+','+Math.floor(bB*.35)+')');
+  HX.fillStyle=dg; HX.fill(); HX.restore();
+
+  HX.save();
+  HX.beginPath(); HX.ellipse(cx,cy,rx,ry,0,Math.PI,0);
+  HX.lineTo(cx+rx,208); HX.lineTo(cx-rx,208); HX.closePath(); HX.clip();
+  HX.strokeStyle='rgba(0,0,0,.2)'; HX.lineWidth=1;
+  for(var row=0; row<10; row++){
+    var t=row/9;
+    var yR=cy-ry*(1-t)+10;
+    var xW=rx*Math.sin(Math.acos(Math.max(-1,Math.min(1,1-t))));
+    HX.beginPath();
+    HX.moveTo(cx-xW*1.04,yR);
+    HX.bezierCurveTo(cx-xW*.5,yR-3*(.5-Math.abs(t-.5)),cx+xW*.5,yR-3*(.5-Math.abs(t-.5)),cx+xW*1.04,yR);
+    HX.stroke();
+    var yN=cy-ry*(1-(row+1)/9)+10;
+    var nb=Math.max(3,Math.round(4+t*6));
+    var off=(row%2===0)?0:0.5;
+    for(var b=0; b<=nb; b++){
+      var bx=cx-xW+(b+off)*(xW*2/nb);
+      HX.beginPath(); HX.moveTo(bx,yR); HX.lineTo(bx,yN); HX.stroke();
+    }
+  }
+  var tg=HX.createRadialGradient(cx,cy-68,0,cx,cy-48,88);
+  tg.addColorStop(0,'rgba(220,185,130,.13)'); tg.addColorStop(1,'rgba(0,0,0,0)');
+  HX.fillStyle=tg; HX.fillRect(cx-rx,cy-ry,rx*2,ry);
+  HX.restore();
+
+  HX.beginPath(); HX.ellipse(cx,cy,rx,ry,0,Math.PI,0);
+  HX.lineTo(cx+rx,208); HX.lineTo(cx-rx,208); HX.closePath();
+  HX.strokeStyle='rgba(55,34,12,.8)'; HX.lineWidth=1.5; HX.stroke();
+
+  for(var hi=0; hi<HOLES.length; hi++){
+    var h=HOLES[hi];
+    var r=Math.max(1.8,3.8*h.depth);
+    HX.beginPath(); HX.ellipse(h.x+.5,h.y+.5,r*1.1,r*.64,0,0,Math.PI*2);
+    HX.fillStyle='rgba(0,0,0,.55)'; HX.fill();
+    HX.beginPath(); HX.ellipse(h.x,h.y,r,r*.6,0,0,Math.PI*2);
+    HX.fillStyle='#080502'; HX.fill();
+    if(k>0.06 && h.active){
+      var hg=HX.createRadialGradient(h.x,h.y,0,h.x,h.y,r);
+      hg.addColorStop(0,'rgba(255,'+Math.floor(70*k)+',0,'+k*0.75*h.depth+')');
+      hg.addColorStop(1,'rgba(0,0,0,0)');
+      HX.beginPath(); HX.ellipse(h.x,h.y,r,r*.6,0,0,Math.PI*2);
+      HX.fillStyle=hg; HX.fill();
+    }
+  }
+
+  HX.beginPath(); HX.arc(cx,202,36,Math.PI,0); HX.lineTo(cx+36,218); HX.lineTo(cx-36,218); HX.closePath();
+  HX.fillStyle='rgb('+Math.floor(bR*.6)+','+Math.floor(bG*.54)+','+Math.floor(bB*.48)+')';
+  HX.fill(); HX.strokeStyle='rgba(0,0,0,.4)'; HX.lineWidth=1; HX.stroke();
+  HX.beginPath(); HX.arc(cx,202,30,Math.PI,0); HX.lineTo(cx+30,218); HX.lineTo(cx-30,218); HX.closePath();
+  if(k>0.04){
+    var pg=HX.createRadialGradient(cx,215,2,cx,201,34);
+    pg.addColorStop(0,'rgba(255,'+Math.floor(100*k)+',0,'+Math.min(.98,.25+k*.85)+')');
+    pg.addColorStop(.65,'rgba(155,32,0,'+k*.55+')');
+    pg.addColorStop(1,'rgba(4,2,0,1)');
+    HX.fillStyle=pg;
+  } else {
+    HX.fillStyle='#060301';
+  }
+  HX.fill();
+
+  var sides=[-1,1];
+  for(var si=0; si<sides.length; si++){
+    var s=sides[si];
+    HX.fillStyle='rgb('+Math.floor(bR*.68)+','+Math.floor(bG*.6)+','+Math.floor(bB*.52)+')';
+    HX.beginPath(); HX.rect(cx+s*102,188,s*17,24); HX.fill();
+    HX.strokeStyle='rgba(0,0,0,.3)'; HX.lineWidth=1; HX.stroke();
+  }
+
+  for(var ii=holeArr.length-1; ii>=0; ii--){
+    var p=holeArr[ii];
+    p.x+=p.vx; p.y+=p.vy; p.life-=0.013; p.sz+=0.14;
+    if(p.life<=0){ holeArr.splice(ii,1); continue; }
+    HX.save(); HX.globalAlpha=p.life*p.a;
+    HX.beginPath(); HX.arc(p.x,p.y,p.sz,0,Math.PI*2);
+    HX.fillStyle='#a09080'; HX.fill(); HX.restore();
+  }
+  for(var ji=smokeArr.length-1; ji>=0; ji--){
+    var sp=smokeArr[ji];
+    sp.x+=sp.vx; sp.y+=sp.vy; sp.life-=0.006; sp.sz+=0.26;
+    if(sp.life<=0){ smokeArr.splice(ji,1); continue; }
+    HX.save(); HX.globalAlpha=sp.life*sp.a*0.65;
+    HX.beginPath(); HX.arc(sp.x,sp.y,sp.sz,0,Math.PI*2);
+    HX.fillStyle='#908070'; HX.fill(); HX.restore();
+  }
+}
+
+function spawnParticles() {
+  if(!simOn) return;
+  var act=[];
+  for(var i=0; i<HOLES.length; i++){ if(HOLES[i].active) act.push(HOLES[i]); }
+  if(!act.length) return;
+  var h=act[Math.floor(Math.random()*act.length)];
+  smokeArr.push({x:h.x,y:h.y,vx:(Math.random()-.5)*.5,vy:-(0.4+Math.random()*.85),life:1,sz:2+Math.random()*7,a:.1});
+  var k=Math.min(tempAnim/470,1);
+  if(k>0.08){
+    for(var i=0; i<HOLES.length; i++){
+      if(!HOLES[i].active || Math.random()>0.07*k) continue;
+      holeArr.push({x:HOLES[i].x,y:HOLES[i].y,vx:(Math.random()-.5)*.42,vy:-(0.32+Math.random()*.65)*(0.5+k*.65),life:1,sz:(1.1+Math.random()*2)*HOLES[i].depth,a:.2+k*.17});
+    }
+  }
+}
+
+function animLoop(ts) {
+  var k=Math.min(tempAnim/470,1);
+  if(ts-lastSpawn>55){ spawnParticles(); lastSpawn=ts; }
+  drawHorno(k);
+  document.getElementById('bT').style.height=(k*100)+'%';
+  var o2=Math.max(1,21-k*16);
+  document.getElementById('bO').style.height=(o2/21*100)+'%';
+  if(k>0){
+    document.getElementById('ovT').textContent=Math.round(tempAnim)+'C';
+    document.getElementById('ovO').textContent=o2.toFixed(1)+'%';
+  }
+  requestAnimationFrame(animLoop);
+}
+requestAnimationFrame(animLoop);
+
+// ── LECTURA DE INPUTS ─────────────────────────────────────
+function getHumedad()  { return parseFloat(document.getElementById('slH').value); }
+function getTemp()     { return parseFloat(document.getElementById('slT').value); }
+function getCarga()    { return parseFloat(document.getElementById('slC').value); }
+function getVel()      { return parseInt(document.getElementById('slV').value, 10); }
+function getHornos()   { return parseInt(document.getElementById('slN').value, 10); }
+function getCiclos()   { return parseFloat(document.getElementById('slCiclos').value); }
+function getSellado()  {
+  var el = document.querySelector('#tabsSel .tab.sel');
+  return el ? parseInt(el.getAttribute('data-v'), 10) : 2;
+}
+
+// ── CALCULAR ──────────────────────────────────────────────
+function calcular() {
+  var hum    = getHumedad();
+  var tmp    = getTemp();
+  var crg    = getCarga();
+  var vel    = getVel();
+  var hrn    = getHornos();
+  var ciclos = getCiclos();
+  var sel    = getSellado();
+  var dias   = VEL_DIAS[vel];
+
+  var rend = 26 - (hum-20)*0.20 + (sel-2)*2.0 + (tmp-460)*0.012 - (vel-3)*1.5;
+  if(rend < 14) rend = 14;
+  if(rend > 34) rend = 34;
+
+  var cal = 76 + (tmp-460)*0.018 - hum*0.12 + (sel-2)*1.8 - (vel-3)*1.2;
+  if(cal < 62) cal = 62;
+  if(cal > 88) cal = 88;
+
+  var kg    = Math.round(crg * 1000 * rend / 100);
+  var total = Math.round(kg * ciclos * hrn);
+
+  return {rend:rend, cal:cal, kg:kg, dias:dias, ciclos:ciclos, hrn:hrn, total:total, tmp:tmp, sel:sel};
+}
+
+// ── FORMATEAR NÚMERO ──────────────────────────────────────
+function numFmt(n) {
+  var s = '' + Math.round(n);
+  var out = '';
+  var len = s.length;
+  for(var i=0; i<len; i++){
+    if(i>0 && (len-i)%3===0) out += '.';
+    out += s[i];
+  }
+  return out;
+}
+
+// ── ACTUALIZAR PANEL DERECHO ──────────────────────────────
+function updateUI() {
+  var r = calcular();
+
+  document.getElementById('kR').textContent    = r.rend.toFixed(1) + '%';
+  document.getElementById('kK').textContent    = numFmt(r.kg);
+  document.getElementById('kD').textContent    = (r.dias + 5) + 'd';
+  document.getElementById('kQ').textContent    = r.cal.toFixed(1) + '%';
+  document.getElementById('kC').textContent    = r.ciclos.toFixed(1);
+  document.getElementById('kH').textContent    = '' + r.hrn;
+  document.getElementById('kTot').textContent  = numFmt(r.total);
+  document.getElementById('kFrm').textContent  = r.hrn + ' hornos  x  ' + r.ciclos.toFixed(1) + ' ciclos  x  ' + numFmt(r.kg) + ' kg';
+  document.getElementById('pillHornos').textContent = r.hrn + ' hornos';
+  document.getElementById('csub').textContent  = r.tmp + 'C · ' + r.dias + 'd carb.';
+  document.getElementById('bR').style.height   = (r.rend / 34 * 100) + '%';
+
+  document.getElementById('cBar').innerHTML =
+    '<div style="flex:' + r.dias + ';background:#e8792a;opacity:.8;height:100%;border-radius:1px"></div>' +
+    '<div style="flex:4;background:#4a9eff;opacity:.8;height:100%;border-radius:1px"></div>' +
+    '<div style="flex:1;background:#5cb85c;opacity:.8;height:100%;border-radius:1px"></div>';
+
+  drawCurva(r.tmp, r.dias);
+}
+
+// ── CURVA ─────────────────────────────────────────────────
+function drawCurva(tMax, dias) {
+  var cvs = document.getElementById('curva');
+  var W = cvs.clientWidth, H = cvs.clientHeight;
+  if(!W || !H) return;
+  cvs.width = W; cvs.height = H;
+  var ctx = cvs.getContext('2d');
+  var pl=38, pr=10, pt=14, pb=24;
+  var gW=W-pl-pr, gH=H-pt-pb;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#080808'; ctx.fillRect(0,0,W,H);
+
+  var fases=[{p:.06,t:110},{p:.20,t:220},{p:.15,t:330},{p:.32,t:tMax},{p:.14,t:tMax*.76},{p:.13,t:50}];
+  var pts=[]; var total=160; var idx=0; var prev=22;
+  for(var fi=0; fi<fases.length; fi++){
+    var f=fases[fi];
+    var n=Math.round(f.p*total);
+    for(var i=0; i<n; i++){
+      var pct=i/n;
+      var tv=prev+(f.t-prev)*(1-Math.pow(1-pct,1.5));
+      pts.push({x:idx/total, t:Math.max(20,tv+(Math.random()-.5)*5)});
+      idx++;
+    }
+    prev=f.t;
+  }
+
+  ctx.strokeStyle='#1a1a1a'; ctx.lineWidth=1;
+  for(var i=0; i<=4; i++){
+    var y=pt+gH*(i/4);
+    ctx.beginPath(); ctx.moveTo(pl,y); ctx.lineTo(W-pr,y); ctx.stroke();
+    ctx.fillStyle='#333'; ctx.font='9px Roboto Mono,monospace'; ctx.textAlign='right';
+    ctx.fillText(Math.round(tMax*(1-i/4)), pl-4, y+3);
+  }
+  for(var d=0; d<=dias; d++){
+    var x=pl+(d/dias)*gW;
+    ctx.strokeStyle='#141414'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,pt); ctx.lineTo(x,H-pb); ctx.stroke();
+    if(d<dias){
+      ctx.fillStyle='#2a2a2a'; ctx.font='8px Inter,sans-serif'; ctx.textAlign='center';
+      ctx.fillText('d'+(d+1), x+gW/dias/2, H-5);
+    }
+  }
+
+  var ga=ctx.createLinearGradient(0,pt,0,H-pb);
+  ga.addColorStop(0,'rgba(232,121,42,.16)'); ga.addColorStop(1,'rgba(232,121,42,0)');
+  ctx.beginPath();
+  for(var pi=0; pi<pts.length; pi++){
+    var px=pl+pts[pi].x*gW, py=pt+gH*(1-pts[pi].t/tMax);
+    if(pi===0) ctx.moveTo(px,H-pb);
+    ctx.lineTo(px,py);
+  }
+  ctx.lineTo(pl+pts[pts.length-1].x*gW, H-pb);
+  ctx.closePath(); ctx.fillStyle=ga; ctx.fill();
+
+  ctx.beginPath();
+  for(var li=0; li<pts.length; li++){
+    var lx=pl+pts[li].x*gW, ly=pt+gH*(1-pts[li].t/tMax);
+    if(li===0) ctx.moveTo(lx,ly); else ctx.lineTo(lx,ly);
+  }
+  ctx.strokeStyle='#e8792a'; ctx.lineWidth=1.5; ctx.stroke();
+
+  var pk=pts[0];
+  for(var qi=1; qi<pts.length; qi++){ if(pts[qi].t > pk.t) pk=pts[qi]; }
+  var ppx=pl+pk.x*gW, ppy=pt+gH*(1-pk.t/tMax);
+  ctx.beginPath(); ctx.arc(ppx,ppy,4,0,Math.PI*2); ctx.fillStyle='#ffe066'; ctx.fill();
+  ctx.fillStyle='#ffe066'; ctx.font='bold 9px Roboto Mono'; ctx.textAlign='center';
+  ctx.fillText(Math.round(pk.t)+'C', ppx, ppy-7);
+}
+
+// ── LOG ───────────────────────────────────────────────────
+function addLog(msg, tipo) {
+  var w = document.getElementById('logW');
+  var d = document.createElement('div');
+  d.className = 'll ' + (tipo || '');
+  var now = new Date();
+  var ts = ('0'+now.getMinutes()).slice(-2) + ':' + ('0'+now.getSeconds()).slice(-2);
+  d.innerHTML = '<span class="lt">['+ts+']</span><span class="lm">'+msg+'</span>';
+  w.appendChild(d); w.scrollTop = w.scrollHeight;
+}
+
+// ── ANIMACIÓN ─────────────────────────────────────────────
+function animTemp(target, dur) {
+  simOn = true;
+  var st = performance.now();
+  var ed = document.getElementById('estD');
+  var et = document.getElementById('estT');
+  ed.className = 'estd fire'; et.textContent = 'CARBONIZANDO'; et.style.color = '#e8792a';
+  function step(ts) {
+    var p = Math.min((ts-st)/dur, 1);
+    if(p < .55)       tempAnim = target * (p/.55);
+    else if(p < .72)  tempAnim = target;
+    else              tempAnim = target * (1-(p-.72)/.28*.88);
+    if(p < 1){
+      requestAnimationFrame(step);
+    } else {
+      tempAnim = 52; simOn = false;
+      ed.className = 'estd done'; et.textContent = 'COMPLETO'; et.style.color = '#5cb85c';
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+function animDias(totalDias, dur) {
+  var maxDots = Math.min(totalDias, 7);
+  var pd = dur / maxDots;
+  for(var d=1; d<=maxDots; d++){
+    (function(dd){
+      setTimeout(function(){
+        if(dd > 1){
+          var prev = document.getElementById('dd'+(dd-1));
+          if(prev){ prev.classList.remove('on'); prev.classList.add('done'); }
+        }
+        var el = document.getElementById('dd'+dd);
+        if(el) el.classList.add('on');
+        document.getElementById('ddL').textContent = dd + ' / 7 días';
+      }, (dd-1)*pd);
+    })(d);
+  }
+  setTimeout(function(){
+    var last = document.getElementById('dd'+maxDots);
+    if(last){ last.classList.remove('on'); last.classList.add('done'); }
+    document.getElementById('ddL').textContent = 'completo';
+  }, dur);
+}
+
+// ── BOTÓN SIMULAR ─────────────────────────────────────────
+document.getElementById('btnSim').addEventListener('click', function() {
+  var r = calcular();
+  for(var d=1; d<=7; d++){
+    var el = document.getElementById('dd'+d);
+    if(el) el.className = 'dd';
+  }
+  document.getElementById('ddL').textContent = '— / 7 días';
+  document.getElementById('logW').innerHTML = '';
+  addLog('Ciclo iniciado: '+r.dias+'d · '+r.hrn+' hornos · '+getCarga()+'t · '+r.ciclos.toFixed(1)+' ciclos/mes');
+  setTimeout(function(){ addLog('Encendido. Temperatura subiendo...'); }, 350);
+  setTimeout(function(){ addLog('Fase secado'+(getHumedad()>35?' — humedad alta':''), getHumedad()>35?'warn':''); }, 800);
+  setTimeout(function(){ addLog('Deshidratacion activa.'); }, 1300);
+  setTimeout(function(){ addLog('Pirolisis. T aprox '+Math.round(r.tmp*.76)+'C', 'warn'); }, 1800);
+  setTimeout(function(){ addLog('Temperatura maxima: '+r.tmp+'C · Sellado '+SEL_NOM[r.sel]); }, 2300);
+  setTimeout(function(){ addLog('Estabilizacion. Reduciendo tiraje.'); }, 2800);
+  setTimeout(function(){
+    var r2 = calcular();
+    addLog('Ciclo completo. '+numFmt(r2.kg)+' kg/horno · Total mes: '+numFmt(r2.total)+' kg', 'ok');
+  }, 3500);
+  animTemp(r.tmp, 5200);
+  animDias(r.dias, 5200);
+});
+
+// ── EVENT LISTENERS ───────────────────────────────────────
+document.getElementById('slH').addEventListener('input', function() {
+  document.getElementById('vH').textContent = this.value + '%';
+  updateUI();
+});
+document.getElementById('slT').addEventListener('input', function() {
+  document.getElementById('vT').textContent = this.value + 'C';
+  updateUI();
+});
+document.getElementById('slC').addEventListener('input', function() {
+  document.getElementById('vC').textContent = parseFloat(this.value) + ' t';
+  updateUI();
+});
+document.getElementById('slV').addEventListener('input', function() {
+  var v = parseInt(this.value, 10);
+  document.getElementById('vV').textContent = VEL_DIAS[v] + ' días';
+  document.getElementById('hintV').textContent = VEL_HINTS[v];
+  updateUI();
+});
+document.getElementById('slCiclos').addEventListener('input', function() {
+  var v = parseFloat(this.value);
+  document.getElementById('vCiclos').textContent = v.toFixed(1);
+  document.getElementById('hintCiclos').textContent = v === 0 ? 'Sin produccion' : v.toFixed(1) + ' ciclos configurados al mes';
+  updateUI();
+});
+document.querySelectorAll('#tabsSel .tab').forEach(function(tab) {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('#tabsSel .tab').forEach(function(t){ t.classList.remove('sel'); });
+    this.classList.add('sel');
+    document.getElementById('vS').textContent = SEL_NOM[parseInt(this.getAttribute('data-v'), 10)];
+    updateUI();
+  });
+});
+
+function setHornos(v) {
+  v = Math.round(v / 10) * 10;
+  if(v < 10)  v = 10;
+  if(v > 200) v = 200;
+  document.getElementById('slN').value = v;
+  document.getElementById('vN').textContent = v;
+  updateUI();
+}
+document.getElementById('slN').addEventListener('input', function() { setHornos(parseInt(this.value, 10)); });
+document.getElementById('btnM').addEventListener('click', function() { setHornos(getHornos() - 10); });
+document.getElementById('btnP').addEventListener('click', function() { setHornos(getHornos() + 10); });
+
+window.addEventListener('resize', function() { drawCurva(getTemp(), VEL_DIAS[getVel()]); });
+
+// ── INICIO ────────────────────────────────────────────────
+drawHorno(0);
+setTimeout(function() { updateUI(); }, 100);
+</script>
+</body>
+</html>
